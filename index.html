@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ගුරු සහායක - Teacher's Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            background: white;
+            border-radius: 20px 20px 0 0;
+            padding: 0;
+            margin-bottom: 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            overflow: hidden;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 20px;
+            border: none;
+            background: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tab-button:hover {
+            background: #f5f5f5;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom: 3px solid #764ba2;
+        }
+
+        .tab-icon {
+            font-size: 20px;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Login Screen for Personal Info */
+        .login-screen {
+            background: white;
+            border-radius: 0 0 20px 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 40px;
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Glossary Styles */
+        .container {
+            background: transparent;
+        }
+
+        .header {
+            background: white;
+            border-radius: 0 0 20px 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .title-section {
+            flex: 1;
+        }
+
+        .main-title {
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            color: white;
+            min-width: 100px;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .storage-indicator {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .storage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .storage-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .storage-percentage {
+            font-size: 14px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .storage-percentage.warning {
+            color: #e67e22;
+        }
+
+        .storage-percentage.danger {
+            color: #e74c3c;
+        }
+
+        .storage-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .storage-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .storage-bar.warning {
+            background: linear-gradient(90deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .storage-bar.danger {
+            background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .storage-details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-export {
+            background: #27ae60;
+        }
+
+        .btn-import {
+            background: #e67e22;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 50px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #999;
+        }
+
+        .clear-search {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            display: none;
+        }
+
+        .clear-search.active {
+            display: block;
+        }
+
+        .add-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .add-section.active {
+            display: block;
+        }
+
+        .form-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .char-counter {
+            float: right;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .char-counter.warning {
+            color: #e67e22;
+        }
+
+        .char-counter.error {
+            color: #e74c3c;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-save {
+            flex: 1;
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: #95a5a6;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn-save:hover, .btn-cancel:hover {
+            opacity: 0.9;
+        }
+
+        .words-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .word-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            border-left: 5px solid #667eea;
+        }
+
+        .word-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .word-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+            gap: 15px;
+        }
+
+        .word-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1e3c72;
+            word-break: break-word;
+            flex: 1;
+        }
+
+        .word-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 18px;
+        }
+
+        .icon-btn.edit {
+            background: #e3f2fd;
+            color: #2196f3;
+        }
+
+        .icon-btn.delete {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .icon-btn:hover {
+            opacity: 0.8;
+        }
+
+        .word-meaning {
+            color: #555;
+            line-height: 1.6;
+            font-size: 15px;
+            word-break: break-word;
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-text {
+            color: #999;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .no-results {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .no-results-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .no-results-text {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Personal Info Vault Styles */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 40px 12px 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 20px;
+        }
+
+        .error-message {
+            background-color: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .login-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .default-creds {
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        .vault-header {
+            background: white;
+            border-radius: 0 0 20px 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .vault-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .vault-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .settings-button, .logout-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            color: white;
+        }
+
+        .settings-button {
+            background: #3498db;
+        }
+
+        .settings-button:hover {
+            background: #2980b9;
+        }
+
+        .logout-button {
+            background: #e74c3c;
+        }
+
+        .logout-button:hover {
+            background: #c0392b;
+        }
+
+        .add-info-section {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .add-info-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .add-info-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+        }
+
+        .add-info-input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .add-info-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .add-info-button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .add-info-button:hover {
+            opacity: 0.9;
+        }
+
+        .actions-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .action-button.copy-selected {
+            background: #27ae60;
+        }
+
+        .action-button.download {
+            background: #3498db;
+        }
+
+        .action-button:hover {
+            opacity: 0.9;
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .item-card {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .item-card.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .item-card:hover {
+            border-color: #bbb;
+        }
+
+        .item-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .item-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-top: 3px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .item-value {
+            color: #666;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .item-button {
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 18px;
+        }
+
+        .item-button.copy {
+            background: #e8e8e8;
+            color: #666;
+        }
+
+        .item-button.copy.copied {
+            background: #27ae60;
+            color: white;
+        }
+
+        .item-button.edit {
+            background: #e3f2fd;
+            color: #2196f3;
+        }
+
+        .item-button.delete {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .item-button:hover {
+            opacity: 0.8;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .settings-section {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .settings-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .settings-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .save-button {
+            padding: 12px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        .save-button:hover {
+            background: #229954;
+        }
+
+        @media (max-width: 768px) {
+            .tab-button {
+                padding: 15px 10px;
+                font-size: 14px;
+            }
+
+            .tab-icon {
+                font-size: 18px;
+            }
+
+            .main-title {
+                font-size: 24px;
+            }
+
+            .stats {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .stat-box {
+                flex: 1;
+                min-width: 80px;
+            }
+
+            .action-buttons {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .btn {
+                flex: 1;
+                justify-content: center;
+                width: 100%;
+            }
+
+            .add-info-form {
+                grid-template-columns: 1fr;
+            }
+
+            .storage-details {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .tab-button {
+                padding: 12px 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-button active" onclick="switchTab('glossary')">
+                <span class="tab-icon">📚</span>
+                <span>වචන කෝෂය</span>
+            </button>
+            <button class="tab-button" onclick="switchTab('personal-info')">
+                <span class="tab-icon">🔒</span>
+                <span>පෞද්ගලික තොරතුරු</span>
+            </button>
+        </div>
+
+        <!-- Glossary Tab Content -->
+        <div id="glossary-tab" class="tab-content active">
+            <div class="container">
+                <!-- Header -->
+                <div class="header">
+                    <div class="header-content">
+                        <div class="title-section">
+                            <h1 class="main-title">📚 වචන කෝෂය</h1>
+                            <p class="subtitle">Educational Glossary - ගුරුවරු සඳහා</p>
+                        </div>
+                        <div class="stats">
+                            <div class="stat-box">
+                                <div class="stat-number" id="totalWords">0</div>
+                                <div class="stat-label">වචන</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="action-buttons" style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="toggleAddSection()">
+                            ➕ නව වචනයක් එකතු කරන්න
+                        </button>
+                        <button class="btn btn-export" onclick="exportGlossary()">
+                            💾 Export කරන්න
+                        </button>
+                        <label class="btn btn-import" style="margin: 0;">
+                            📂 Import කරන්න
+                            <input type="file" id="importFile" accept=".json" onchange="importGlossary()" style="display: none;">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Storage Indicator -->
+                <div class="storage-indicator">
+                    <div class="storage-header">
+                        <span class="storage-title">💾 ගබඩා භාවිතය</span>
+                        <span class="storage-percentage" id="storagePercentage">0%</span>
+                    </div>
+                    <div class="storage-bar-container">
+                        <div class="storage-bar" id="storageBar" style="width: 0%"></div>
+                    </div>
+                    <div class="storage-details">
+                        <span id="storageUsed">0 KB භාවිතා</span>
+                        <span id="storageTotal">5 MB ඇත</span>
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <div class="success-message" id="successMessage"></div>
+
+                <!-- Add/Edit Section -->
+                <div class="add-section" id="addSection">
+                    <h2 class="form-title" id="formTitle">නව වචනයක් එකතු කරන්න</h2>
+                    <form onsubmit="saveWord(event)">
+                        <div class="form-group">
+                            <label class="form-label">
+                                වචනය
+                                <span class="char-counter" id="wordCounter">0/30</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-input" 
+                                id="wordInput" 
+                                placeholder="වචනය ඇතුළත් කරන්න"
+                                maxlength="30"
+                                required
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                අර්ථය / විස්තරය
+                                <span class="char-counter" id="meaningCounter">0/200</span>
+                            </label>
+                            <textarea 
+                                class="form-input" 
+                                id="meaningInput" 
+                                placeholder="වචනයේ අර්ථය හෝ විස්තරය ඇතුළත් කරන්න"
+                                maxlength="200"
+                                required
+                            ></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-save">💾 සුරකින්න</button>
+                            <button type="button" class="btn-cancel" onclick="cancelEdit()">❌ අවලංගු කරන්න</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Search Section -->
+                <div class="search-section">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input 
+                            type="text" 
+                            class="search-input" 
+                            id="searchInput" 
+                            placeholder="වචන සොයන්න..."
+                            oninput="searchWords()"
+                        >
+                        <button class="clear-search" id="clearSearch" onclick="clearSearch()">×</button>
+                    </div>
+                </div>
+
+                <!-- Words List -->
+                <div class="words-list" id="wordsList"></div>
+            </div>
+        </div>
+
+        <!-- Personal Info Tab Content -->
+        <div id="personal-info-tab" class="tab-content">
+            <!-- Login Screen -->
+            <div class="login-screen" id="loginScreen">
+                <div class="login-icon">🔒</div>
+                <h1 class="login-title">පෞද්ගලික තොරතුරු</h1>
+                <p class="login-subtitle">Personal Information Vault</p>
+                
+                <div id="authError" class="error-message" style="display: none;"></div>
+                
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="passwordInput" class="input-field" placeholder="Enter password">
+                        <button type="button" class="toggle-password" onclick="togglePassword('passwordInput', this)">👁️</button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Access Code</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="accessCodeInput" class="input-field" placeholder="Enter access code">
+                        <button type="button" class="toggle-password" onclick="togglePassword('accessCodeInput', this)">👁️</button>
+                    </div>
+                </div>
+
+                <button class="login-button" onclick="handleLogin()">Login</button>
+                
+                <p class="default-creds" id="defaultCredsMessage">Default: Password: 1234, Access Code: 5678</p>
+            </div>
+
+            <!-- Main Vault -->
+            <div id="mainVault" style="display: none;">
+                <div class="vault-header">
+                    <h1 class="vault-title">මගේ පෞද්ගලික තොරතුරු</h1>
+                    <div class="vault-buttons">
+                        <button class="settings-button" onclick="openSettings()">⚙️ Settings</button>
+                        <button class="logout-button" onclick="handleLogout()">Logout</button>
+                    </div>
+                </div>
+
+                <div class="add-info-section">
+                    <h2 class="add-info-title">නව තොරතුරු එකතු කරන්න</h2>
+                    <div class="add-info-form">
+                        <input type="text" id="labelInput" class="add-info-input" placeholder="Label (e.g., Birth Certificate Number)">
+                        <input type="text" id="valueInput" class="add-info-input" placeholder="Value">
+                        <button class="add-info-button" onclick="addItem()">
+                            <span style="font-size: 20px;">➕</span>
+                            <span>Add</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="actions-bar" id="actionsBar" style="display: none;">
+                    <button class="action-button copy-selected" onclick="copySelected()">
+                        <span>📋</span>
+                        <span>Copy Selected (<span id="selectedCount">0</span>)</span>
+                    </button>
+                    <button class="action-button download" onclick="downloadData()">
+                        <span>⬇️</span>
+                        <span>Download</span>
+                    </button>
+                </div>
+
+                <div class="items-list" id="itemsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">⚙️ Settings</h2>
+                <button class="modal-close" onclick="closeSettings()">&times;</button>
+            </div>
+
+            <div id="settingsSuccess" class="success-message" style="display: none;"></div>
+
+            <div class="settings-section">
+                <h3 class="settings-section-title">Change Password</h3>
+                <div class="input-group">
+                    <label class="input-label">New Password</label>
+                    <input type="text" id="newPassword" class="input-field" placeholder="Enter new password">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">New Access Code</label>
+                    <input type="text" id="newAccessCode" class="input-field" placeholder="Enter new access code">
+                </div>
+                <button class="save-button" onclick="saveCredentials()">💾 Save</button>
+            </div>
+
+            <div class="settings-section">
+                <h3 class="settings-section-title">Data Backup</h3>
+                <button class="save-button" onclick="exportBackup()" style="background: #3498db; margin-bottom: 10px;">
+                    💾 Download Backup
+                </button>
+                <label class="save-button" style="background: #e67e22; text-align: center; cursor: pointer;">
+                    📂 Restore Backup
+                    <input type="file" id="restoreFile" accept=".json" onchange="importBackup()" style="display: none;">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function switchTab(tabName) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab
+            if (tabName === 'glossary') {
+                document.querySelector('.tab-button:first-child').classList.add('active');
+                document.getElementById('glossary-tab').classList.add('active');
+            } else if (tabName === 'personal-info') {
+                document.querySelector('.tab-button:last-child').classList.add('active');
+                document.getElementById('personal-info-tab').classList.add('active');
+            }
+        }
+
+        // ============ GLOSSARY FUNCTIONALITY ============
+        let glossary = [];
+        let editingId = null;
+
+        function loadGlossaryData() {
+            const saved = localStorage.getItem('glossaryData');
+            if (saved) {
+                glossary = JSON.parse(saved);
+            }
+            renderWords();
+            updateStats();
+        }
+
+        function saveGlossaryData() {
+            localStorage.setItem('glossaryData', JSON.stringify(glossary));
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('totalWords').textContent = glossary.length;
+            updateStorageIndicator();
+        }
+
+        function updateStorageIndicator() {
+            try {
+                const data = localStorage.getItem('glossaryData') || '';
+                const usedBytes = new Blob([data]).size;
+                const usedKB = (usedBytes / 1024).toFixed(2);
+                const usedMB = (usedBytes / (1024 * 1024)).toFixed(2);
+                
+                const limitMB = 5;
+                const limitBytes = limitMB * 1024 * 1024;
+                const percentage = ((usedBytes / limitBytes) * 100).toFixed(1);
+                
+                const percentageElement = document.getElementById('storagePercentage');
+                const barElement = document.getElementById('storageBar');
+                const usedElement = document.getElementById('storageUsed');
+                
+                percentageElement.textContent = `${percentage}%`;
+                barElement.style.width = `${Math.min(percentage, 100)}%`;
+                
+                if (usedBytes < 1024) {
+                    usedElement.textContent = `${usedBytes} bytes භාවිතා`;
+                } else if (usedBytes < 1024 * 1024) {
+                    usedElement.textContent = `${usedKB} KB භාවිතා`;
+                } else {
+                    usedElement.textContent = `${usedMB} MB භාවිතා`;
+                }
+                
+                percentageElement.classList.remove('warning', 'danger');
+                barElement.classList.remove('warning', 'danger');
+                
+                if (percentage >= 90) {
+                    percentageElement.classList.add('danger');
+                    barElement.classList.add('danger');
+                } else if (percentage >= 70) {
+                    percentageElement.classList.add('warning');
+                    barElement.classList.add('warning');
+                }
+            } catch (error) {
+                console.error('Error calculating storage:', error);
+            }
+        }
+
+        function toggleAddSection() {
+            const section = document.getElementById('addSection');
+            section.classList.toggle('active');
+            if (section.classList.contains('active')) {
+                document.getElementById('wordInput').focus();
+            }
+        }
+
+        document.getElementById('wordInput').addEventListener('input', function() {
+            const counter = document.getElementById('wordCounter');
+            const length = this.value.length;
+            counter.textContent = `${length}/30`;
+            
+            if (length >= 28) {
+                counter.classList.add('warning');
+            } else {
+                counter.classList.remove('warning');
+            }
+        });
+
+        document.getElementById('meaningInput').addEventListener('input', function() {
+            const counter = document.getElementById('meaningCounter');
+            const length = this.value.length;
+            counter.textContent = `${length}/200`;
+            
+            if (length >= 180) {
+                counter.classList.add('warning');
+            } else {
+                counter.classList.remove('warning');
+            }
+        });
+
+        function saveWord(event) {
+            event.preventDefault();
+            
+            const word = document.getElementById('wordInput').value.trim();
+            const meaning = document.getElementById('meaningInput').value.trim();
+
+            if (!word || !meaning) {
+                alert('කරුණාකර සියලු තොරතුරු පුරවන්න');
+                return;
+            }
+
+            if (editingId) {
+                glossary = glossary.map(item => 
+                    item.id === editingId ? { id: editingId, word, meaning } : item
+                );
+                showSuccess('වචනය සාර්ථකව යාවත්කාලීන කරන ලදී!');
+            } else {
+                glossary.push({
+                    id: Date.now().toString(),
+                    word,
+                    meaning
+                });
+                showSuccess('වචනය සාර්ථකව එකතු කරන ලදී!');
+            }
+
+            glossary.sort((a, b) => a.word.localeCompare(b.word, 'si'));
+            saveGlossaryData();
+            renderWords();
+            cancelEdit();
+        }
+
+        function showSuccess(message) {
+            const successMsg = document.getElementById('successMessage');
+            successMsg.textContent = message;
+            successMsg.classList.add('active');
+            setTimeout(() => {
+                successMsg.classList.remove('active');
+            }, 3000);
+        }
+
+        function editWord(id) {
+            const word = glossary.find(w => w.id === id);
+            if (!word) return;
+
+            editingId = id;
+            document.getElementById('formTitle').textContent = 'වචනය සංස්කරණය කරන්න';
+            document.getElementById('wordInput').value = word.word;
+            document.getElementById('meaningInput').value = word.meaning;
+            
+            document.getElementById('wordCounter').textContent = `${word.word.length}/30`;
+            document.getElementById('meaningCounter').textContent = `${word.meaning.length}/200`;
+            
+            document.getElementById('addSection').classList.add('active');
+            document.getElementById('wordInput').focus();
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('formTitle').textContent = 'නව වචනයක් එකතු කරන්න';
+            document.getElementById('wordInput').value = '';
+            document.getElementById('meaningInput').value = '';
+            document.getElementById('wordCounter').textContent = '0/30';
+            document.getElementById('meaningCounter').textContent = '0/200';
+            document.getElementById('addSection').classList.remove('active');
+        }
+
+        function deleteWord(id) {
+            const word = glossary.find(w => w.id === id);
+            if (!word) return;
+
+            if (confirm(`"${word.word}" මකා දැමීමට අවශ්‍යද?`)) {
+                glossary = glossary.filter(w => w.id !== id);
+                saveGlossaryData();
+                renderWords();
+                showSuccess('වචනය මකා දමන ලදී');
+            }
+        }
+
+        function searchWords() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const clearBtn = document.getElementById('clearSearch');
+            
+            if (query) {
+                clearBtn.classList.add('active');
+            } else {
+                clearBtn.classList.remove('active');
+            }
+
+            renderWords(query);
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearch').classList.remove('active');
+            renderWords();
+        }
+
+        function renderWords(searchQuery = '') {
+            const container = document.getElementById('wordsList');
+            
+            let filteredWords = glossary;
+            
+            if (searchQuery) {
+                filteredWords = glossary.filter(w => 
+                    w.word.toLowerCase().includes(searchQuery) || 
+                    w.meaning.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            if (glossary.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📖</div>
+                        <div class="empty-text">තවම වචන එකතු කර නොමැත</div>
+                        <button class="btn btn-primary" onclick="toggleAddSection()">
+                            ➕ පළමු වචනය එකතු කරන්න
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (filteredWords.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">🔍</div>
+                        <div class="no-results-text">
+                            "${searchQuery}" සඳහා ප්‍රතිඵල හමු නොවුණා
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredWords.map(word => `
+                <div class="word-card">
+                    <div class="word-header">
+                        <div class="word-title">${escapeHtml(word.word)}</div>
+                        <div class="word-actions">
+                            <button class="icon-btn edit" onclick="editWord('${word.id}')" title="සංස්කරණය">
+                                ✏️
+                            </button>
+                            <button class="icon-btn delete" onclick="deleteWord('${word.id}')" title="මකන්න">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                    <div class="word-meaning">${escapeHtml(word.meaning)}</div>
+                </div>
+            `).join('');
+        }
+
+        function exportGlossary() {
+            if (glossary.length === 0) {
+                alert('Export කිරීමට වචන නැත!');
+                return;
+            }
+
+            const data = {
+                glossary: glossary,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const date = new Date().toISOString().split('T')[0];
+            link.href = url;
+            link.download = `glossary-${date}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showSuccess('වචන කෝෂය export කරන ලදී!');
+        }
+
+        function importGlossary() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (!data.glossary || !Array.isArray(data.glossary)) {
+                        alert('වලංගු නොවන file එකක්!');
+                        return;
+                    }
+
+                    const shouldReplace = confirm(`${data.glossary.length} වචන හමු වුණා!\n\nOK = Replace\nCancel = Add to existing`);
+
+                    if (shouldReplace) {
+                        glossary = data.glossary;
+                    } else {
+                        glossary = [...glossary, ...data.glossary];
+                    }
+
+                    const uniqueWords = new Map();
+                    glossary.forEach(word => {
+                        uniqueWords.set(word.word.toLowerCase(), word);
+                    });
+                    glossary = Array.from(uniqueWords.values());
+                    glossary.sort((a, b) => a.word.localeCompare(b.word, 'si'));
+
+                    saveGlossaryData();
+                    renderWords();
+                    showSuccess(`${data.glossary.length} වචන import කරන ලදී!`);
+
+                } catch (error) {
+                    alert('File එක load කිරීමේදී දෝෂයක්: ' + error.message);
+                }
+                fileInput.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // ============ PERSONAL INFO VAULT FUNCTIONALITY ============
+        let vaultItems = [];
+        let selectedItems = new Set();
+        let failedAttempts = 0;
+        let lockUntil = null;
+        let isVaultLoggedIn = false;
+
+        function loadVaultData() {
+            const savedItems = localStorage.getItem('vaultItems');
+            const savedFailedAttempts = localStorage.getItem('failedAttempts');
+            const savedLockUntil = localStorage.getItem('lockUntil');
+
+            if (savedItems) vaultItems = JSON.parse(savedItems);
+            if (savedFailedAttempts) failedAttempts = parseInt(savedFailedAttempts);
+            if (savedLockUntil) lockUntil = parseInt(savedLockUntil);
+
+            if (!localStorage.getItem('vaultPassword')) {
+                localStorage.setItem('vaultPassword', '1234');
+            }
+            if (!localStorage.getItem('vaultAccessCode')) {
+                localStorage.setItem('vaultAccessCode', '5678');
+            }
+        }
+
+        function isLocked() {
+            if (lockUntil && Date.now() < lockUntil) {
+                return true;
+            } else if (lockUntil && Date.now() >= lockUntil) {
+                lockUntil = null;
+                failedAttempts = 0;
+                localStorage.removeItem('lockUntil');
+                localStorage.removeItem('failedAttempts');
+                return false;
+            }
+            return false;
+        }
+
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                button.textContent = '👁️';
+            }
+        }
+
+        function handleLogin() {
+            if (isLocked()) {
+                showError('Account locked due to incorrect password');
+                return;
+            }
+
+            const password = document.getElementById('passwordInput').value;
+            const accessCode = document.getElementById('accessCodeInput').value;
+            const savedPassword = localStorage.getItem('vaultPassword');
+            const savedAccessCode = localStorage.getItem('vaultAccessCode');
+
+            if (password === savedPassword && accessCode === savedAccessCode) {
+                failedAttempts = 0;
+                localStorage.removeItem('failedAttempts');
+                isVaultLoggedIn = true;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainVault').style.display = 'block';
+                renderItems();
+            } else {
+                failedAttempts++;
+                localStorage.setItem('failedAttempts', failedAttempts.toString());
+
+                if (failedAttempts >= 3) {
+                    lockUntil = Date.now() + (6 * 60 * 60 * 1000);
+                    localStorage.setItem('lockUntil', lockUntil.toString());
+                    showError('Account locked due to incorrect password');
+                } else {
+                    showError(`Incorrect password or Access Code (${3 - failedAttempts} attempts remaining)`);
+                }
+
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('accessCodeInput').value = '';
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('authError');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function handleLogout() {
+            isVaultLoggedIn = false;
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('mainVault').style.display = 'none';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('accessCodeInput').value = '';
+            document.getElementById('authError').style.display = 'none';
+            selectedItems.clear();
+        }
+
+        function addItem() {
+            const label = document.getElementById('labelInput').value.trim();
+            const value = document.getElementById('valueInput').value.trim();
+
+            if (!label || !value) {
+                alert('Please fill in all information');
+                return;
+            }
+
+            const item = {
+                id: Date.now().toString(),
+                label: label,
+                value: value
+            };
+
+            vaultItems.push(item);
+            localStorage.setItem('vaultItems', JSON.stringify(vaultItems));
+
+            document.getElementById('labelInput').value = '';
+            document.getElementById('valueInput').value = '';
+
+            renderItems();
+        }
+
+        function deleteItem(id) {
+            if (confirm('Do you want to delete this information?')) {
+                vaultItems = vaultItems.filter(item => item.id !== id);
+                localStorage.setItem('vaultItems', JSON.stringify(vaultItems));
+                selectedItems.delete(id);
+                renderItems();
+            }
+        }
+
+        function toggleSelection(id) {
+            if (selectedItems.has(id)) {
+                selectedItems.delete(id);
+            } else {
+                selectedItems.add(id);
+            }
+            renderItems();
+        }
+
+        function copyToClipboard(text, buttonId) {
+            navigator.clipboard.writeText(text).then(() => {
+                const button = document.getElementById(buttonId);
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '✅';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(() => {
+                alert('Copy failed');
+            });
+        }
+
+        function copySelected() {
+            const selectedData = vaultItems
+                .filter(item => selectedItems.has(item.id))
+                .map(item => `${item.label}: ${item.value}`)
+                .join('\n');
+            
+            navigator.clipboard.writeText(selectedData);
+        }
+
+        function downloadData() {
+            let content = 'Personal Information\n\n';
+            vaultItems.forEach(item => {
+                content += `${item.label}: ${item.value}\n\n`;
+            });
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'personal-info.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function renderItems() {
+            const itemsList = document.getElementById('itemsList');
+            const actionsBar = document.getElementById('actionsBar');
+            const selectedCount = document.getElementById('selectedCount');
+
+            if (vaultItems.length === 0) {
+                itemsList.innerHTML = '<div class="empty-state">No information added yet</div>';
+                actionsBar.style.display = 'none';
+                return;
+            }
+
+            actionsBar.style.display = 'flex';
+            selectedCount.textContent = selectedItems.size;
+
+            itemsList.innerHTML = vaultItems.map(item => {
+                const isSelected = selectedItems.has(item.id);
+
+                return `
+                    <div class="item-card ${isSelected ? 'selected' : ''}">
+                        <div class="item-content">
+                            <input type="checkbox" class="item-checkbox" 
+                                   ${isSelected ? 'checked' : ''} 
+                                   onchange="toggleSelection('${item.id}')">
+                            <div class="item-info">
+                                <div class="item-label">${escapeHtml(item.label)}</div>
+                                <div class="item-value">${escapeHtml(item.value)}</div>
+                            </div>
+                            <div class="item-actions">
+                                <button id="copy-${item.id}" class="item-button copy" 
+                                        onclick="copyToClipboard('${item.value.replace(/'/g, "\\'")}', 'copy-${item.id}')">
+                                    📋
+                                </button>
+                                <button class="item-button delete" onclick="deleteItem('${item.id}')">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+            document.getElementById('settingsSuccess').style.display = 'none';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('newAccessCode').value = '';
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function saveCredentials() {
+            const newPassword = document.getElementById('newPassword').value.trim();
+            const newAccessCode = document.getElementById('newAccessCode').value.trim();
+
+            if (!newPassword && !newAccessCode) {
+                alert('Please enter at least one value');
+                return;
+            }
+
+            if (newPassword) {
+                localStorage.setItem('vaultPassword', newPassword);
+            }
+            if (newAccessCode) {
+                localStorage.setItem('vaultAccessCode', newAccessCode);
+            }
+
+            const successDiv = document.getElementById('settingsSuccess');
+            successDiv.textContent = 'Password changed successfully!';
+            successDiv.style.display = 'block';
+
+            document.getElementById('newPassword').value = '';
+            document.getElementById('newAccessCode').value = '';
+
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function exportBackup() {
+            const backupData = {
+                items: vaultItems,
+                vaultPassword: localStorage.getItem('vaultPassword'),
+                vaultAccessCode: localStorage.getItem('vaultAccessCode'),
+                backupDate: new Date().toISOString(),
+                version: '1.0'
+            };
+
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const date = new Date().toISOString().split('T')[0];
+            link.href = url;
+            link.download = `vault-backup-${date}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            const successDiv = document.getElementById('settingsSuccess');
+            successDiv.textContent = 'Backup downloaded successfully!';
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function importBackup() {
+            const fileInput = document.getElementById('restoreFile');
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backupData = JSON.parse(e.target.result);
+                    
+                    if (!backupData.items || !backupData.vaultPassword) {
+                        alert('Invalid backup file!');
+                        return;
+                    }
+
+                    if (!confirm('Delete all current data and restore backup?\n\nThis cannot be undone!')) {
+                        fileInput.value = '';
+                        return;
+                    }
+
+                    vaultItems = backupData.items || [];
+                    localStorage.setItem('vaultItems', JSON.stringify(vaultItems));
+                    
+                    if (backupData.vaultPassword) {
+                        localStorage.setItem('vaultPassword', backupData.vaultPassword);
+                    }
+                    if (backupData.vaultAccessCode) {
+                        localStorage.setItem('vaultAccessCode', backupData.vaultAccessCode);
+                    }
+
+                    const successDiv = document.getElementById('settingsSuccess');
+                    successDiv.textContent = 'Backup restored successfully! Login with new password.';
+                    successDiv.style.display = 'block';
+
+                    setTimeout(() => {
+                        closeSettings();
+                        handleLogout();
+                    }, 2000);
+
+                } catch (error) {
+                    alert('Error loading backup file: ' + error.message);
+                }
+                fileInput.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize both apps
+        loadGlossaryData();
+        loadVaultData();
+
+        // Enter key handlers
+        document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+        document.getElementById('accessCodeInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+        document.getElementById('labelInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('valueInput').focus();
+        });
+        document.getElementById('valueInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addItem();
+        });
+
+        // Close modal on outside click
+        document.getElementById('settingsModal').addEventListener('click', (e) => {
+            if (e.target.id === 'settingsModal') {
+                closeSettings();
+            }
+        });
+    </script>
+</body>
+</html>
